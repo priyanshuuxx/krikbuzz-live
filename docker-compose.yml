@@ -1,0 +1,14 @@
+services:
+  krikbuzz:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-local-compose-change-me}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - krikbuzz-data:/app/data
+volumes:
+  krikbuzz-data:

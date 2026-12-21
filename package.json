@@ -1,0 +1,35 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"node apps/api/src/server.js\" \"vite --config apps/web/vite.config.js\"",
+    "dev:api": "node apps/api/src/server.js",
+    "build": "vite build --config apps/web/vite.config.js",
+    "start": "node apps/api/src/server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check apps/api/src/server.js && vite build --config apps/web/vite.config.js",
+    "lint": "node --check apps/api/src/server.js && node --check apps/api/src/engine.js && node --check apps/api/src/store.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "concurrently": "^8.2.2",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.11"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-darwin-arm64": "4.71.1"
+  },
+  "overrides": {
+    "@babel/helper-string-parser": "7.29.17"
+  }
+}
