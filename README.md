@@ -44,7 +44,9 @@ npm test
 npm run check
 ```
 
-The engine tests cover legal-ball accounting, extras, buckets, and prediction scoring. The server is designed to be exercised with a standard `ws` client and the exact endpoints above. A public deployment, external Redis/PostgreSQL, 50-client load result, and actual VAPID provider are not claimed in this local submission because credentials and hosting were not available.
+The engine tests cover legal-ball accounting, extras, buckets, and prediction scoring. Real local evidence is stored under `tests/load/results/`: 1 client/20 balls, 10 clients/20 balls, 50 clients/100 balls, and 100 clients/100 balls completed with zero missing, duplicate, or out-of-order events. The mandatory 50-client run measured p50 3ms, p95 6ms, p99 9ms, and max 21ms. A database-backed two-instance run verified identical ordered sequences on both WebSocket endpoints, and a restart run rehydrated 110 persisted balls.
+
+Public deployment, external LLM credentials, real VAPID browser delivery, and HTTPS/WSS production evidence remain unverified or blocked by unavailable external accounts.
 
 ## Security and disclosure
 
@@ -54,4 +56,4 @@ This application was AI-assisted. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md) for an 
 
 ## Known limitations
 
-The local implementation uses a file-backed durable store rather than PostgreSQL and an in-process broadcast set rather than Redis Pub/Sub. The interfaces are intentionally small so those infrastructure adapters can be substituted for production hosting. Web Push subscription delivery returns a clear 501 until VAPID keys and a push provider are configured. No public deployment URL is supplied because no hosting account was authorized.
+Without `DATABASE_URL` and `REDIS_URL`, local development uses the file-backed adapter. With those variables, the server initializes normalized PostgreSQL tables, transactional ball/outbox writes, Redis Pub/Sub, a simulator lease, and a distributed chat limiter. Web Push requires VAPID keys; the server returns a clear 503 when they are absent. No public deployment URL is supplied because no hosting account was authorized.

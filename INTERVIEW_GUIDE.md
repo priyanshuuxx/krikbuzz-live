@@ -40,3 +40,13 @@
 38. **How is accessibility approached?** Semantic sections, labels, focusable controls, strong contrast, and reduced-motion CSS support.
 39. **What is the main UX decision?** Keep score, connection state, and recent balls above the fold while feed and fan tools sit below.
 40. **What was AI-assisted?** Architecture, implementation scaffolding, styling, documentation and test design; the disclosure is in `AI_USAGE_LOG.md`.
+
+## Practical code-reading exercises
+
+1. Run `npm test`, then change `pointsFor` in `apps/api/src/engine.js` and add a regression test before restoring the contract.
+2. Start `docker compose up -d postgres redis`, run two API processes with `DATABASE_URL` and `REDIS_URL`, and explain the lease in `apps/api/src/redis.js`.
+3. Run `SIM_INTERVAL_MS=40 CLIENTS=50 BALLS=100 node tests/load/harness.js` and interpret the raw/summary artifacts without changing the measurements.
+4. Disconnect a WebSocket, wait for deliveries, reconnect with the last `seq`, and inspect the replay boundary in `apps/api/src/server.js`.
+5. Set `LLM_PROVIDER=groq` and `LLM_API_KEY` in a private environment, then test provider success and timeout fallback in `apps/api/src/ai.js`; never commit the key.
+6. Set VAPID values using `npm run generate:vapid` output in a secret manager, click “Enable wicket alerts,” and verify browser permission/delivery on a supported browser.
+7. Disable network access in a browser after the scorecard loads and explain why `krikbuzz-last-score` is safe to reuse while private API responses are not cached.

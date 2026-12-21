@@ -11,11 +11,17 @@
 - Manifest, service worker shell caching, offline sequence cursor
 - Architecture, security, testing, and AI disclosure docs
 
+## Newly verified evidence
+
+- PostgreSQL schema/transactional ball writes, restart hydration, and outbox rows were exercised against a local PostgreSQL 16 container.
+- Redis Pub/Sub and simulator lease were exercised with two backend processes; both WebSocket endpoints received the same ordered events.
+- 1/10/50/100-client load harness runs completed with zero missing, duplicate, or out-of-order events.
+- Redis interruption paused safely and resumed after service recovery.
+
 ## Pending or unverified
 
-- PostgreSQL/Redis production adapters and two-instance integration
-- External AI provider, VAPID push delivery, and provider-failure tests
-- 50-client measured load results and browser accessibility audit
+- External AI provider credentials and live model-call evidence
+- VAPID browser delivery and browser accessibility/offline/voice audit
 - Public repository/deployment and fresh-incognito production verification
 
 ## Honest blocker

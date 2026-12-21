@@ -3,13 +3,15 @@
 ```mermaid
 flowchart LR
   Browser[React PWA] -- REST + native WebSocket --> API[Express API / WebSocket hub]
-  API --> Store[(Durable JSON store locally)]
+  API --> Store[(PostgreSQL when DATABASE_URL is set)]
+  API -. local fallback .-> FileStore[(JSON store)]
   Simulator[Deterministic simulator] --> API
   API --> Engine[Pure scoring engine]
   API --> Outbox[Broadcast boundary]
+  Outbox --> Redis[Redis Pub/Sub when REDIS_URL is set]
 ```
 
-The product is intentionally a small deployable unit. `apps/api/src/engine.js` contains the pure scoring rules; `server.js` owns HTTP, WebSocket transport, simulator lifecycle and domain orchestration; `store.js` owns persistence. The browser never calculates authoritative score or prediction outcomes.
+The product is intentionally a small deployable unit. `apps/api/src/engine.js` contains the pure scoring rules; `server.js` owns HTTP, WebSocket transport, simulator lifecycle and domain orchestration; `db.js` owns PostgreSQL schema/transactions, while `store.js` is the no-service local fallback. The browser never calculates authoritative score or prediction outcomes.
 
 ## Ball lifecycle
 
@@ -33,4 +35,4 @@ Ask the Match maps a controlled intent registry to verified values in the curren
 
 ## Production evolution
 
-Replace `store.js` with PostgreSQL tables for users, matches, cycles, ball events, predictions, chat, commentary jobs, summaries, subscriptions and an outbox. Add Redis for cross-instance Pub/Sub and atomic rate limits. Horizontally scale WebSocket gateways by match partition, retain PostgreSQL as replay source, cache current snapshots, and add reconnect jitter. The first likely bottlenecks at 100,000 fans are gateway file descriptors/network egress and reconnect storms—not the pure scoring engine.
+The current production path uses PostgreSQL tables for users, matches, ball events, predictions, chat, commentary, summaries, subscriptions, and an outbox, plus Redis for cross-instance Pub/Sub, simulator leasing, and atomic chat windows. Remaining production work is to deploy these services behind HTTPS/WSS, add match partitioning and reconnect jitter, and measure hosted capacity. The first likely bottlenecks at 100,000 fans are gateway file descriptors/network egress and reconnect storms—not the pure scoring engine.
