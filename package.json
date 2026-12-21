@@ -10,6 +10,10 @@
     "start": "node apps/api/src/server.js",
     "test": "node --test tests/*.test.js",
     "test:contract": "node --test tests/contract.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='apps/api/src/*.js' tests/*.test.js",
+    "test:coverage:infra": "node --test --experimental-test-coverage --test-coverage-include='apps/api/src/*.js' tests/*.test.js tests/integration/infra.test.js",
+    "test:infra": "node --test tests/integration/infra.test.js",
+    "test:browser": "npm run build && node --test tests/browser/*.test.js",
     "generate:vapid": "node scripts/generate-vapid.mjs",
     "test:load": "node tests/load/harness.js",
     "check": "node --check apps/api/src/server.js && vite build --config apps/web/vite.config.js",
@@ -22,15 +26,16 @@
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.1",
-    "redis": "^4.7.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "redis": "^4.7.0",
     "web-push": "^3.6.7",
     "ws": "^8.18.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.11"
+    "playwright": "^1.66.1",
+    "vite": "^6.4.6"
   },
   "optionalDependencies": {
     "@rollup/rollup-darwin-arm64": "4.71.1"

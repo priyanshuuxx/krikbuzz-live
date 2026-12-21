@@ -1,29 +1,26 @@
-# Development plan
+# Development plan and release status
 
-## Completed in this workspace
+## Completed
 
-- Greenfield repository and local run scripts
-- Exact health/auth/match/balls/prediction/leaderboard/chat/ask/admin routes
-- Fan/admin authorization boundary and deterministic scoring engine
-- Durable local match state and continuous `demo` simulator
-- Native WebSocket live feed with `since` replay, heartbeat, backpressure guard, and client gap cursor
-- Responsive live-match UI with scorecard, feed, predictions, leaderboard, chat, assistant
-- Manifest, service worker shell caching, offline sequence cursor
-- Architecture, security, testing, and AI disclosure docs
+- Mobile-first live match centre and editorial visual system.
+- Correct legal-ball scoring, extras, strike rotation, wickets, innings transitions, target, and prediction settlement.
+- Durable local adapter plus PostgreSQL schema and transactional ball/outbox writes.
+- Redis Pub/Sub fanout, simulator lease, distributed chat limiting, and recovery behavior.
+- Ordered WebSocket replay, reconnect cursors, bounded buffers, heartbeat cleanup, and client gap handling.
+- Signup/login, authorization, predictions, leaderboard/history, moderated chat, grounded Ask, commentary, and summaries.
+- Service-worker shell cache, offline cursor recovery, responsive layouts, accessibility keyboard flows, and browser tests.
+- CI, security documentation, audit checklist, screenshots, load evidence, and recruiter-facing demo material.
 
-## Newly verified evidence
+## Evidence complete
 
-- PostgreSQL schema/transactional ball writes, restart hydration, and outbox rows were exercised against a local PostgreSQL 16 container.
-- Redis Pub/Sub and simulator lease were exercised with two backend processes; both WebSocket endpoints received the same ordered events.
-- 1/10/50/100-client load harness runs completed with zero missing, duplicate, or out-of-order events.
-- Redis interruption paused safely and resumed after service recovery.
+- 100 API/infrastructure tests passed with 88.89% line, 78.73% branch, and 83.82% function coverage; a separate regression run passed 93 tests.
+- 50-client/100-ball load passed with zero missing, duplicate, or out-of-order events.
+- PostgreSQL/Redis two-instance and restart/recovery scenarios passed locally.
+- An earlier browser run passed 9 scenarios; the current rerun is blocked by a missing Playwright browser binary and timed-out download.
 
-## Pending or unverified
+## External release blockers
 
-- External AI provider credentials and live model-call evidence
-- VAPID browser delivery and browser accessibility/offline/voice audit
-- Public repository/deployment and fresh-incognito production verification
-
-## Honest blocker
-
-GitHub CLI authentication is invalid in the workspace and no hosting account/credentials were supplied. No public repository or deployment is claimed.
+- No hosting account or deployment credentials were supplied, so HTTPS/WSS production verification is pending.
+- No external LLM key was supplied, so provider calls are adapter-tested but not live-verified.
+- Browser push permission was denied in the test environment; VAPID delivery is not claimed.
+- A five-day hosted history cannot be evidenced until a hosted deployment exists.

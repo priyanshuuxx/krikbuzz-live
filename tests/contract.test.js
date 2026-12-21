@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { launch } from './server-fixture.js';
 
-const base = process.env.CONTRACT_BASE_URL;
-const contractTest = base ? test : test.skip;
-const request = async (path, options = {}) => { const response = await fetch(`${base}${path}`, { ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } }); return { status: response.status, body: await response.json() }; };
-
-contractTest('organizer REST contract and authorization boundaries', async () => {
+test('organizer REST contract and authorization boundaries', async (t) => {
+  const base = process.env.CONTRACT_BASE_URL || (await launch(t)).base;
+  const request = async (path, options = {}) => { const response = await fetch(`${base}${path}`, { ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } }); return { status: response.status, body: await response.json() }; };
   assert.deepEqual((await request('/api/health')).body, { status: 'ok' });
   const matches = await request('/api/matches'); assert.equal(matches.status, 200); assert.equal(matches.body.some((m) => m.id === 'demo'), true);
   const email = `contract-${Date.now()}@example.com`; const signup = await request('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email, password: 'password123', name: 'Contract Fan' }) }); assert.equal(signup.status, 201); assert.equal(signup.body.user.role, 'fan'); assert.equal('passwordHash' in signup.body.user, false);

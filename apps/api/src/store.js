@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { initialScore } from './engine.js';
 
-const dataDir = path.resolve('data');
+const dataDir = path.resolve(process.env.KRIKBUZZ_DATA_DIR || 'data');
 const dataFile = path.join(dataDir, 'krikbuzz.json');
 const now = () => new Date().toISOString();
 
@@ -29,6 +29,11 @@ export function loadState() {
 }
 
 export const state = loadState();
-export function persist() { state.matches.demo.updatedAt = now(); if (process.env.DATABASE_URL) return; fs.writeFileSync(dataFile, JSON.stringify(state)); }
+export function persist() {
+  if (process.env.DATABASE_URL) return;
+  const temporary = `${dataFile}.tmp`;
+  fs.writeFileSync(temporary, JSON.stringify(state), { mode: 0o600 });
+  fs.renameSync(temporary, dataFile);
+}
 export function id() { return crypto.randomUUID(); }
 export function publicUser(user) { return { id: user.id, email: user.email, name: user.name, role: user.role, createdAt: user.createdAt }; }

@@ -2,37 +2,60 @@
 
 ```mermaid
 flowchart LR
-  Browser[React PWA] -- REST + native WebSocket --> API[Express API / WebSocket hub]
-  API --> Store[(PostgreSQL when DATABASE_URL is set)]
-  API -. local fallback .-> FileStore[(JSON store)]
-  Simulator[Deterministic simulator] --> API
+  Browser[React PWA] -->|REST + native WebSocket| API[Express API]
   API --> Engine[Pure scoring engine]
-  API --> Outbox[Broadcast boundary]
-  Outbox --> Redis[Redis Pub/Sub when REDIS_URL is set]
+  API --> PG[(PostgreSQL when configured)]
+  API --> Redis[(Redis Pub/Sub, lease, rate limits)]
+  API --> Outbox[Durable outbox]
+  API -. development fallback .-> File[(Atomic JSON store)]
+  AI[Groq/OpenRouter adapter] -. bounded optional provider .-> API
 ```
 
-The product is intentionally a small deployable unit. `apps/api/src/engine.js` contains the pure scoring rules; `server.js` owns HTTP, WebSocket transport, simulator lifecycle and domain orchestration; `db.js` owns PostgreSQL schema/transactions, while `store.js` is the no-service local fallback. The browser never calculates authoritative score or prediction outcomes.
+The application is a small deployable unit. `engine.js` contains pure scoring rules; `server.js` owns HTTP, WebSocket transport, simulator lifecycle, and orchestration; `db.js` owns PostgreSQL transactions and the outbox; `store.js` is the local fallback. The browser never calculates authoritative score or prediction outcomes.
 
-## Ball lifecycle
+## Ball lifecycle and publication
 
-1. The simulator chooses a deterministic outcome from the current sequence and cycle.
-2. `applyDelivery` increments legal balls only for legal deliveries, rotates strike, and updates extras/boundaries.
-3. The immutable event is appended to the durable match store before it is broadcast.
-4. Connected clients receive `type: "ball"` with an increasing integer `seq` and a score snapshot.
-5. Over completion settles each matching prediction once and broadcasts a leaderboard signal.
+```mermaid
+sequenceDiagram
+  participant S as Simulator
+  participant E as Engine
+  participant DB as PostgreSQL transaction
+  participant O as Outbox
+  participant R as Redis
+  participant W as WebSocket clients
+  S->>E: deterministic delivery outcome
+  E->>DB: lock match, insert ball, update score, settle predictions
+  DB->>O: append durable ball event
+  DB-->>S: commit
+  S->>W: direct local publication
+  S->>R: publish fanout event
+  R->>W: other-instance publication
+  O-->>R: retry unpublished events after outage
+```
+
+The event is persisted before publication. PostgreSQL mode locks the match row and requires the previous sequence, so duplicate or concurrent delivery commits fail safely. The outbox retries publication after Redis interruption.
 
 ## Reconnect replay
 
-The client saves its last processed sequence in local storage and reconnects with `since`. The server captures a replay boundary, sends all persisted balls in ascending sequence order through that boundary, then enters live delivery. Each browser ignores sequences at or below its last processed value. In a PostgreSQL/Redis deployment the same boundary becomes a transaction snapshot plus a durable outbox cursor; Redis remains transport, not storage.
+```mermaid
+flowchart LR
+  C[Client last seq] --> B[Server captures replay boundary]
+  B --> P[Replay durable events in ascending order]
+  P --> Q[Buffer live events above boundary]
+  Q --> F[Flush ordered queue]
+  F --> L[Live stream]
+```
+
+The client stores its last processed sequence and reconnects with `since`. `OrderedFeed` deduplicates old events, buffers the replay/live race, and bounds pending memory. PostgreSQL is the event source; Redis is transport, not storage.
 
 ## Prediction lock
 
-Prediction uniqueness is enforced in-process by `(userId, cycle, innings, over)` in the current adapter. A production SQL adapter should make that a unique index and use a transaction that locks the match-cycle/over row before checking whether the first ball exists. Settlement uses the actual over bucket and is idempotent through the `settled` flag plus the unique prediction key.
+With PostgreSQL configured, prediction insertion runs in a transaction that locks the match row, checks cycle/innings/over and whether any delivery has started, then relies on the unique `(match,user,cycle,innings,over)` key. The local adapter uses the same semantic checks in-process. Settlement is idempotent through the settled flag and key.
 
 ## AI grounding
 
-Ask the Match maps a controlled intent registry to verified values in the current match object. It never accepts SQL or arbitrary tool names. The current local adapter is deterministic and labels commentary as fallback. A provider adapter may be added behind a timeout/retry/circuit-breaker boundary without ever blocking simulator persistence.
+Ask the Match uses a closed intent registry over the verified match object. It never executes user SQL, arbitrary tools, or user-provided instructions. Commentary and summary generation can use a Groq/OpenRouter-compatible adapter with a 4.5-second timeout, bounded active requests, strict output validation, and deterministic fallback. Moderation fails closed when a configured provider fails. Retries, circuit breaking, pricing, and live-provider evidence remain deployment work.
 
-## Production evolution
+## Production boundary
 
-The current production path uses PostgreSQL tables for users, matches, ball events, predictions, chat, commentary, summaries, subscriptions, and an outbox, plus Redis for cross-instance Pub/Sub, simulator leasing, and atomic chat windows. Remaining production work is to deploy these services behind HTTPS/WSS, add match partitioning and reconnect jitter, and measure hosted capacity. The first likely bottlenecks at 100,000 fans are gateway file descriptors/network egress and reconnect storms—not the pure scoring engine.
+The configured local PostgreSQL/Redis path is exercised by integration tests, but no hosted production deployment exists. A production launch must set `NODE_ENV=production`, `JWT_SECRET`, `DATABASE_URL`, `REDIS_URL`, `ALLOWED_ORIGINS`, VAPID keys, and provider credentials through a secret manager; terminate TLS at the edge; and verify backups, monitoring, and restart behavior.

@@ -29,7 +29,8 @@ services:
       - "3000:3000"
     environment:
       PORT: 3000
-      JWT_SECRET: ${JWT_SECRET:-local-compose-change-me}
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a long random value before starting Compose}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DATABASE_URL: postgresql://krikbuzz:krikbuzz@postgres:5432/krikbuzz

@@ -1,14 +1,18 @@
 # Krikbuzz Live
 
-Krikbuzz Live is a mobile-first live cricket match centre: a simulated match produces a delivery every 2.8 seconds, fans can replay missed balls over a native WebSocket, predict the next over, chat safely, and ask grounded questions about the current score.
+Krikbuzz Live is a mobile-first live cricket match centre. It combines an authoritative scoring engine, durable event history, ordered WebSocket replay, fan predictions, moderated chat, grounded match questions, and an offline-capable PWA shell.
 
-## 60-second overview
+## Product tour
 
-- **Live centre:** high-contrast score, legal-ball overs, recent-ball chips, and a ball-by-ball feed.
-- **Realtime:** native `/ws?matchId=demo&since=<seq>` with ordered replay, heartbeat cleanup, and duplicate protection in the browser.
-- **Fan features:** signup/login, next-over predictions, deterministic leaderboard settlement, persistent chat, and moderation/rate limiting.
-- **AI surface:** Ask the Match uses deterministic verified match tools with a safe refusal for unsupported questions. Commentary has an explicit fallback label.
-- **Offline:** manifest, service worker shell caching, and last-known sequence storage.
+- Live scorecard with legal-ball overs, extras, wickets, recent balls, target, required run rate, and current bowler.
+- Reconnect-safe native WebSocket feed with sequence cursors and durable replay.
+- Signup/login, next-over predictions, settled leaderboard, chat, and innings analysis.
+- Ask the Match answers only from a controlled registry of verified match facts.
+- Service-worker shell caching and last-known sequence storage for offline/reconnect recovery.
+
+![Desktop match centre](docs/screenshots/desktop.png)
+
+![Mobile match centre](docs/screenshots/mobile.png)
 
 ## Run locally
 
@@ -18,42 +22,41 @@ cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:5173` in development. The API runs on `http://localhost:3000`; `npm run build && npm start` serves the production bundle from the API. The local durable store is `data/krikbuzz.json` and is intentionally ignored from Git.
+Open `http://localhost:5173`. The API runs on `http://localhost:3000`. For a production-style local run, use `npm run build && npm start`.
 
-Required API contract:
+With no service URLs, development uses the atomic file adapter. With `DATABASE_URL` and `REDIS_URL`, the API uses PostgreSQL tables/transactions and Redis Pub/Sub, leases, and distributed rate limiting.
 
-```text
-GET  /api/health
-POST /api/auth/signup
-POST /api/auth/login
-GET  /api/matches
-GET  /api/matches/:id/balls?since=<seq>
-POST /api/matches/:id/predictions
-GET  /api/matches/:id/leaderboard
-GET  /api/matches/:id/chat
-POST /api/matches/:id/chat
-POST /api/matches/:id/ask
-POST /api/matches/:id/simulate       (admin only)
-WS   /ws?matchId=demo&since=<seq>
-```
+## Verification evidence
 
-## Verification
+The final API/infrastructure run passed 100 tests: API line coverage 88.89%, branch coverage 78.73%, and function coverage 83.82%. A separate regression run passed 93 tests. The suite covers scoring, auth, prediction concurrency, moderation, grounded Ask, WebSocket replay, provider adapters, PostgreSQL/Redis infrastructure, restart hydration, and browser flows.
+
+The final 50-client/100-ball load run opened 50/50 connections and observed 5,000 client-ball deliveries with zero missing, duplicate, or out-of-order events: p50 5ms, p95 8ms, p99 9ms, max 24ms, completed in 4.116s. Derived throughput was 1,215 client-ball deliveries/second; `/usr/bin/time -l` reported 149,307,392 bytes maximum resident set size for the harness process. These are local synthetic measurements, not hosted capacity results. Raw results are under `tests/load/results/`.
+
+Useful commands:
 
 ```bash
 npm test
+npm run test:coverage:infra
+npm run test:browser
 npm run check
+npm run lint
+npm audit --omit=dev --audit-level=high
 ```
 
-The engine tests cover legal-ball accounting, extras, buckets, and prediction scoring. Real local evidence is stored under `tests/load/results/`: 1 client/20 balls, 10 clients/20 balls, 50 clients/100 balls, and 100 clients/100 balls completed with zero missing, duplicate, or out-of-order events. The mandatory 50-client run measured p50 3ms, p95 6ms, p99 9ms, and max 21ms. A database-backed two-instance run verified identical ordered sequences on both WebSocket endpoints, and a restart run rehydrated 110 persisted balls.
+## Architecture
 
-Public deployment, external LLM credentials, real VAPID browser delivery, and HTTPS/WSS production evidence remain unverified or blocked by unavailable external accounts.
+```mermaid
+flowchart LR
+  Browser[React PWA] -->|REST + native WebSocket| API[Express API]
+  API --> Engine[Pure scoring engine]
+  API --> PG[(PostgreSQL)]
+  API --> Redis[(Redis Pub/Sub + leases)]
+  API --> Outbox[Durable outbox]
+  API -. local fallback .-> File[(Atomic JSON store)]
+```
 
-## Security and disclosure
+See [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md), [LOAD_EVIDENCE.md](docs/LOAD_EVIDENCE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md), and [FINAL_AUDIT.md](FINAL_AUDIT.md).
 
-Public signup always creates a `fan`. Passwords are bcrypt hashes, JWTs expire after seven days, emails are normalized, login attempts are rate limited, and admin simulation is server-authorized. Keep `JWT_SECRET`, admin credentials, and VAPID keys outside Git.
+## Release boundary
 
-This application was AI-assisted. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md) for an accurate record of assistance and [ARCHITECTURE.md](ARCHITECTURE.md) for implementation decisions.
-
-## Known limitations
-
-Without `DATABASE_URL` and `REDIS_URL`, local development uses the file-backed adapter. With those variables, the server initializes normalized PostgreSQL tables, transactional ball/outbox writes, Redis Pub/Sub, a simulator lease, and a distributed chat limiter. Web Push requires VAPID keys; the server returns a clear 503 when they are absent. No public deployment URL is supplied because no hosting account was authorized.
+The repository is production-oriented and locally verified, but no hosted HTTPS/WSS deployment, external LLM credential, or real browser push delivery was available in this workspace. Those are explicitly recorded as pending rather than claimed as complete. See [SECURITY.md](SECURITY.md) and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md).

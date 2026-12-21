@@ -1,18 +1,20 @@
 # Security notes
 
-- Email addresses are normalized and unique; public signup cannot choose a role.
-- Passwords are bcrypt hashes and never included by `publicUser`.
-- JWT verification and role checks occur on the server for every protected route.
-- Login attempts are limited per normalized email; chat is limited to five messages per ten seconds per user.
-- Chat text is rendered as React text, not HTML. A deterministic safety filter rejects common abuse and returns HTTP 422 before persistence.
-- Request bodies are size-limited and WebSocket slow clients are disconnected when their send buffer is excessive.
-- No secrets are committed. `.env` files are ignored and `.env.example` contains placeholders only.
+## Current controls
 
-Remaining limitations: the local persistence and rate limiter are single-process adapters; production should use PostgreSQL transactions and Redis atomic windows, validate WebSocket `Origin`, add structured redacted logging, and run dependency scanning in CI.
+- Passwords are bcrypt hashes; JWTs require a production secret and expire after seven days.
+- Public signup always creates the `fan` role; admin simulation requires server-side authorization.
+- Emails are normalized, login attempts are rate limited, and prediction writes use transaction/unique-key protection.
+- Chat is normalized, length-bounded, rate limited, and denied when moderation is unavailable or returns anything other than `ALLOW`.
+- Ask the Match uses a closed intent registry and never executes user-supplied SQL, tools, or arbitrary prompts.
+- PostgreSQL writes use parameterized queries and transactional ball/outbox persistence.
+- Redis scripts provide atomic simulator leasing and server-time rate limiting.
+- JSON fallback writes use a temporary file, rename, and mode `0600`.
+- Push subscriptions are validated and deletion is ownership-scoped.
+- `.env`, local data, coverage, and build output are ignored; no secrets are committed.
 
-## Latest review evidence
+## Release checklist
 
-- `npm audit --omit=dev --audit-level=high --json`: 0 high/critical vulnerabilities after removing the unused vulnerable Zod dependency.
-- Repository secret-pattern scan for API-key/private-key formats: no matches.
-- Two-instance Redis/PostgreSQL run: no duplicate simulator writer observed; both instances received the same ordered sequence.
-- Residual risks: no WebSocket origin allowlist is configured, login throttling is still process-local, and external provider/VAPID secrets were not available for live verification.
+Before deployment, provide a long random `JWT_SECRET`, admin credentials, `DATABASE_URL`, `REDIS_URL`, and VAPID keys through the host secret manager. Terminate TLS at the edge, use WSS, restrict database/Redis network access, rotate credentials, and configure backups/retention for match history.
+
+External provider calls, hosted HTTPS, and real push delivery remain unverified in this workspace. See [TESTING.md](TESTING.md) and [FINAL_AUDIT.md](FINAL_AUDIT.md) for the evidence boundary.
