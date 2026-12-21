@@ -5,3 +5,6 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .ask-form .voice-button{background:#1b3023;color:#b9d8c2;border-left:1px solid var(--line);font-size:10px;font-weight:600}.push-button{margin-top:12px;background:transparent;border:1px solid #31563e;color:var(--green);padding:8px 10px;font:10px 'DM Mono';align-self:flex-start}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.prediction-card,.prediction-options,.prediction-options button{min-width:0}
+.hero-grid{min-width:0}.hero-grid>.prediction-card{width:100%;overflow:hidden}
+@media(max-width:850px){.hero-grid{grid-template-columns:minmax(0,1fr);overflow:hidden}}
