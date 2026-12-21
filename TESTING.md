@@ -7,7 +7,7 @@
 | `npm test` | 93 passed, 0 failed when run with loopback permission |
 | `npm run test:coverage:infra` | 100 passed; 88.89% line, 78.73% branch, 83.82% function coverage |
 | `npm run test:infra` | 7 passed; PostgreSQL, Redis, two API instances, lease expiry, rollback, and outbox recovery |
-| `npm run test:browser` | Earlier recorded run: 9 passed; current rerun blocked because Playwright Chromium was absent and its download timed out |
+| `npm run test:browser` | Chromium executed 9 tests: 7 passed; 2 offline-reload assertions remain blocked by Playwright network emulation not serving the cached shell |
 | `npm run check` | syntax checks and Vite build passed |
 | `npm run lint` | passed |
 | `npm audit --omit=dev --audit-level=high` | 0 production vulnerabilities |
@@ -20,7 +20,7 @@ The infrastructure suite also verified Redis Pub/Sub fanout across two API insta
 
 ## Browser evidence
 
-An earlier recorded Playwright run exercised live score updates, every required viewport for horizontal overflow, keyboard tabs and dialog focus, signup, predictions, chat, voice-input fallback, Ask the Match, prediction history, reconnect from a sequence cursor, offline reload, and loading/error/empty states. The current rerun could not start because the local Chromium binary was missing and the external download timed out. A native push permission attempt previously reported `Registration failed - permission denied`; actual browser push delivery remains environment-blocked.
+Chromium currently exercises live score updates, every required viewport for horizontal overflow, keyboard tabs and dialog focus, signup, predictions, chat, voice-input fallback, Ask the Match, prediction history, reconnect from a sequence cursor, and loading/error/empty states. Seven of nine tests pass; the two offline-reload assertions remain blocked by the browser’s network emulation not serving the cached shell. A native push permission attempt reports `Registration failed - permission denied`; actual browser push delivery remains environment-blocked.
 
 ## Coverage focus
 

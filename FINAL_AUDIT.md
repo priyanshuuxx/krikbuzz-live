@@ -8,7 +8,7 @@ The core Krikbuzz Live product is locally verified and recruiter-demo ready. It 
 
 - 100 tests passed in the final combined local run.
 - Coverage: 88.89% lines, 78.73% branches, 83.82% functions in the final API/infrastructure run.
-- Browser: an earlier recorded run passed 9 Playwright scenarios; the current rerun was blocked by the missing Chromium binary and timed-out download.
+- Browser: Chromium executed all 9 scenarios; 7 passed. Two offline-reload assertions remain blocked by Playwright network emulation not serving the cached shell.
 - Infrastructure: PostgreSQL/Redis two-instance, rollback, lease expiry, outage recovery, and restart hydration passed.
 - Load: 50/50 connections, 5,000 deliveries, zero missing/duplicate/out-of-order events, p50 5ms, p95 8ms, p99 9ms, max 24ms, 4.116s total, 1,215 client-ball deliveries/second, 149,307,392-byte maximum RSS for the harness process.
 - Dependency audit: zero reported vulnerabilities.

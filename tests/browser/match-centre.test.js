@@ -6,7 +6,10 @@ import webpush from 'web-push';
 import { launch, credentials } from '../server-fixture.js';
 
 async function browserFor(t) {
-  const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
+  const options = process.env.PLAYWRIGHT_EXECUTABLE_PATH
+    ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH }
+    : process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {};
+  const browser = await chromium.launch(options);
   t.after(() => browser.close());
   return browser;
 }
@@ -117,6 +120,7 @@ test('Chromium release flow, responsive layout and offline replay', { timeout: 6
 
   await t.test('network loss and reload restore the cached score, then replay missed sequences', async () => {
     await page.getByRole('tab', { name: 'Commentary' }).click();
+    await page.evaluate(async () => { if ('serviceWorker' in navigator) await navigator.serviceWorker.ready; });
     const before = await sequence(page);
     await context.setOffline(true);
     await page.getByText('Offline · last sync saved', { exact: false }).waitFor();
