@@ -24,3 +24,7 @@ Legal-ball batter statistics, wicket batter identity, strike rotation for extras
 3. Verify real VAPID delivery in a supported browser; the current environment denied permission.
 4. Obtain the official G1/G2 definitions and confirm five-day/history/date-window rules.
 5. Publish the final commit to the authorized GitHub repository and manually complete the competition form.
+
+## Deployment evaluation
+
+The best compatible free-tier path is Render Free for the Node API/WebSocket service, Neon Free for PostgreSQL, and Upstash Redis Free for Redis. Render supports WebSockets but sleeps after 15 minutes without inbound HTTP/WebSocket traffic; Neon Free scales to zero and has bounded compute/storage/egress; Upstash Free is bounded to 250 MB, 10 GB bandwidth, and 500K commands/month. These limits are suitable for a demo, not an always-on production promise. No provider account was authorized in this workspace, so no live URL or deployed push evidence is claimed.

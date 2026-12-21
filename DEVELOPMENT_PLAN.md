@@ -24,3 +24,7 @@
 - No external LLM key was supplied, so provider calls are adapter-tested but not live-verified.
 - Browser push permission was denied in the test environment; VAPID delivery is not claimed.
 - A five-day hosted history cannot be evidenced until a hosted deployment exists.
+
+## Deployment decision
+
+Render + Neon + Upstash is the compatible free-tier composition for this repository: Render hosts the long-lived Node/WebSocket process, Neon supplies PostgreSQL, and Upstash supplies Redis. Render’s free service sleeps after 15 minutes without inbound traffic, while Neon and Upstash impose free quotas, so this is demo infrastructure rather than an availability guarantee. Deployment requires the user’s provider-account authorization and secrets; no paid service was created.
