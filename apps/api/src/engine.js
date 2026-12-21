@@ -48,7 +48,7 @@ export function applyDelivery(score, outcome, meta = {}) {
 }
 
 export function initialScore() {
-  return { runs: 0, wickets: 0, legalBalls: 0, over: 0, ballInOver: 0, extras: { wides: 0, noballs: 0, byes: 0, legbyes: 0 }, boundaries: { fours: 0, sixes: 0 }, striker: 'Arjun Mehta', nonStriker: 'Rohan Iyer', lastBatterRuns: 0 };
+  return { runs: 0, wickets: 0, legalBalls: 0, over: 0, ballInOver: 0, extras: { wides: 0, noballs: 0, byes: 0, legbyes: 0 }, boundaries: { fours: 0, sixes: 0 }, striker: 'Arjun Mehta', nonStriker: 'Rohan Iyer', lastBatterRuns: 0, batterStats: {}, bowlerStats: {} };
 }
 
 export function oversText(legalBalls) {

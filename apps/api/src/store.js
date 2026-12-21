@@ -9,7 +9,7 @@ const now = () => new Date().toISOString();
 
 function freshState() {
   return {
-    users: [],
+    users: [], pushSubscriptions: [],
     matches: {
       demo: {
         id: 'demo', title: 'Krikbuzz Invitational', status: 'LIVE', simulated: true, cycle: 1, seq: 0,
@@ -29,6 +29,6 @@ export function loadState() {
 }
 
 export const state = loadState();
-export function persist() { state.matches.demo.updatedAt = now(); fs.writeFileSync(dataFile, JSON.stringify(state)); }
+export function persist() { state.matches.demo.updatedAt = now(); if (process.env.DATABASE_URL) return; fs.writeFileSync(dataFile, JSON.stringify(state)); }
 export function id() { return crypto.randomUUID(); }
 export function publicUser(user) { return { id: user.id, email: user.email, name: user.name, role: user.role, createdAt: user.createdAt }; }
