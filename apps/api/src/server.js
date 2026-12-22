@@ -501,7 +501,13 @@ wss.on('connection', async (ws, _request, url, ip) => {
   ws.on('close', () => clients.delete(client));
   ws.on('error', () => clients.delete(client));
   try {
-    const boundary = db.enabled ? (await db.readMatchState(matchId)).seq : match.seq;
+    // The process hydrates the complete replay history and keeps the local
+    // sequence current through direct commits and Redis reconciliation. Avoid
+    // one Neon round trip per normal handshake; query the database only when a
+    // reconnect cursor is ahead of this instance, which indicates stale local
+    // state and requires an authoritative boundary check.
+    let boundary = match.seq;
+    if (db.enabled && cursor > boundary) boundary = (await db.readMatchState(matchId))?.seq ?? boundary;
     if (cursor > boundary) client.feed.cursor = 0;
     ws.send(JSON.stringify({ type: 'connected', matchId, latestSeq: boundary }));
     if (db.enabled) {
