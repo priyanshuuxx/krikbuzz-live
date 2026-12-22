@@ -3,6 +3,7 @@ const apiKey = process.env.LLM_API_KEY || (provider === 'groq' ? process.env.GRO
 const model = process.env.LLM_MODEL || (provider === 'openrouter' ? 'openai/gpt-4o-mini' : 'llama-3.1-8b-instant');
 
 export const aiStatus = { configured: Boolean(apiKey && ['groq', 'openrouter'].includes(provider)), provider: provider || 'none', model, timeoutMs: 4500 };
+export const aiDiagnostics = { lastError: null, lastStatus: null, lastAt: null };
 const timeout = (ms) => AbortSignal.timeout(ms);
 let activeRequests = 0;
 
@@ -13,9 +14,26 @@ async function compatibleChat(messages) {
   activeRequests++;
   try {
     const response = await fetch(endpoint, { method: 'POST', signal: timeout(aiStatus.timeoutMs), headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` }, body: JSON.stringify({ model, temperature: 0.2, max_tokens: 90, messages }) });
-    if (!response.ok) throw new Error(`LLM provider returned ${response.status}`);
+    if (!response.ok) {
+      aiDiagnostics.lastStatus = response.status;
+      aiDiagnostics.lastError = response.status === 401 ? 'authentication' : response.status === 402 ? 'credit_limit' : response.status === 429 ? 'rate_limit' : `provider_http_${response.status}`;
+      aiDiagnostics.lastAt = new Date().toISOString();
+      throw new Error(`LLM provider returned ${response.status}`);
+    }
     const data = await response.json();
-    return data.choices?.[0]?.message?.content?.trim() || null;
+    const content = data.choices?.[0]?.message?.content?.trim() || null;
+    if (!content) {
+      aiDiagnostics.lastError = 'empty_response';
+      aiDiagnostics.lastStatus = response.status;
+      aiDiagnostics.lastAt = new Date().toISOString();
+    }
+    return content;
+  } catch (error) {
+    if (!aiDiagnostics.lastError) {
+      aiDiagnostics.lastError = error.name === 'TimeoutError' ? 'timeout' : 'provider_network';
+      aiDiagnostics.lastAt = new Date().toISOString();
+    }
+    throw error;
   } finally {
     activeRequests--;
   }
@@ -45,7 +63,11 @@ export async function generateSummary(facts) {
     ]);
     const highlights = selectHighlights(response, facts);
     return highlights ? { highlights, generated: true } : fallback;
-  } catch {
+  } catch (error) {
+    if (!aiDiagnostics.lastError) {
+      aiDiagnostics.lastError = error.name === 'TimeoutError' ? 'timeout' : 'provider_network';
+      aiDiagnostics.lastAt = new Date().toISOString();
+    }
     return fallback;
   }
 }

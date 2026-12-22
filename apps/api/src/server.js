@@ -11,7 +11,7 @@ import { state, persist, id, publicUser } from './store.js';
 import { BUCKETS, bucketFor, INNINGS_BALLS, inningsEnded, nextInnings, nextOutcome, oversText, predictionOpen, scoreDelivery, settleOver } from './engine.js';
 import { PostgresPersistence } from './db.js';
 import { RedisInfrastructure } from './redis.js';
-import { deliveryText, generateCommentary, generateSummary, moderateChat } from './ai.js';
+import { aiDiagnostics, aiStatus, deliveryText, generateCommentary, generateSummary, moderateChat } from './ai.js';
 import { OrderedFeed, readCursor } from './realtime.js';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -153,6 +153,7 @@ const route = (handler) => (req, res, next) => Promise.resolve(handler(req, res)
 
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/api/ai/status', (_req, res) => res.json({ configured: aiStatus.configured, provider: aiStatus.provider, model: aiStatus.model, lastError: aiDiagnostics.lastError, lastStatus: aiDiagnostics.lastStatus, lastAt: aiDiagnostics.lastAt }));
 app.post('/api/auth/signup', route(async (req, res) => {
   if (!allowLocal(signupAttempts, clientAddress(req), 12, 60_000)) return res.status(429).json({ error: 'Too many signup attempts' });
   const { email, password, name } = req.body || {}; const normalized = String(email || '').trim().toLowerCase();
