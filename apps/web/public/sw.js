@@ -1,7 +1,8 @@
 const CACHE = 'krikbuzz-shell-v2';
+const shellRequest = () => new Request(new URL('/', self.location.origin).href, { cache: 'reload' });
 self.addEventListener('install', (event) => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
-  const shell = await fetch('/', { cache: 'reload' });
+  const shell = await fetch(shellRequest());
   if (!shell.ok) throw new Error('Could not cache the match centre');
   const html = await shell.clone().text();
   const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);
@@ -25,7 +26,10 @@ self.addEventListener('fetch', (event) => {
       if (response.ok && url.pathname.startsWith('/assets/')) await cache.put(event.request, response.clone());
       return response;
     } catch {
-      return await cache.match(event.request.mode === 'navigate' ? '/' : event.request) || Response.error();
+      if (event.request.mode === 'navigate') {
+        return await cache.match(shellRequest()) || await cache.match('/') || Response.error();
+      }
+      return await cache.match(event.request) || Response.error();
     }
   })());
 });
