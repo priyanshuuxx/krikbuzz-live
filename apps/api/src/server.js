@@ -548,8 +548,12 @@ if (db.enabled) await db.saveMatch(state.matches.demo);
 await redis.init((message) => {
   if (message.matchId !== 'demo') return;
   if (message.type === 'ball') {
+    // Redis receives this payload only after the publishing instance has
+    // committed the durable ball transaction. Forward it immediately to
+    // connected clients, then reconcile local state from PostgreSQL. Ordered
+    // feeds suppress any duplicate that reconciliation may observe.
+    broadcast(message.matchId, message);
     if (db.enabled) void syncMatch().catch(reportBackgroundError);
-    else broadcast(message.matchId, message);
     return;
   }
   if (message.type === 'chat') {
