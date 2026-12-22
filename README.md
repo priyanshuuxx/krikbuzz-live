@@ -26,6 +26,15 @@ Open `http://localhost:5173`. The API runs on `http://localhost:3000`. For a pro
 
 With no service URLs, development uses the atomic file adapter. With `DATABASE_URL` and `REDIS_URL`, the API uses PostgreSQL tables/transactions and Redis Pub/Sub, leases, and distributed rate limiting.
 
+## Live release
+
+- Live application: https://krikbuzz-live-p3kg.onrender.com
+- Public repository: https://github.com/priyanshuuxx/krikbuzz-live
+- Deployment uses Render, Neon PostgreSQL and Upstash Redis.
+- The `demo` simulator emits an authoritative delivery every 2.8 seconds by default.
+
+Render free-tier services can sleep after inactivity, so the first request after a sleep may take longer than a warm request. PostgreSQL and Redis hold durable application state; local filesystem state is only a development fallback.
+
 ## Verification evidence
 
 The final API/infrastructure run passed 100 tests: API line coverage 88.89%, branch coverage 78.73%, and function coverage 83.82%. A separate regression run passed 93 tests. The suite covers scoring, auth, prediction concurrency, moderation, grounded Ask, WebSocket replay, provider adapters, PostgreSQL/Redis infrastructure, restart hydration, and browser flows.
@@ -57,6 +66,10 @@ flowchart LR
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md), [LOAD_EVIDENCE.md](docs/LOAD_EVIDENCE.md), [DEMO_GUIDE.md](DEMO_GUIDE.md), [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md), and [FINAL_AUDIT.md](FINAL_AUDIT.md).
 
-## Release boundary
+## AI and verification boundary
 
-The repository is production-oriented and locally verified, but no hosted HTTPS/WSS deployment, external LLM credential, or real browser push delivery was available in this workspace. Those are explicitly recorded as pending rather than claimed as complete. See [SECURITY.md](SECURITY.md) and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md).
+The deployed service has an OpenRouter-compatible provider configured when the existing quota permits. Provider output is strictly validated and stored with `generated: true`; when the provider is unavailable, rate-limited, times out, or returns invalid output, the service stores clearly labeled `deterministic-fallback` commentary instead. The current free quota does not guarantee an LLM response for every continuously generated delivery, so the project does not claim complete M6 AI-commentary compliance under quota exhaustion.
+
+Grounded Ask answers are produced from the controlled match-facts registry. Moderation fails closed on provider failure, and deterministic safety filtering supplements the provider. Push delivery remains configuration-gated and has not been claimed as browser-verified.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md), [AI_USAGE_LOG.md](AI_USAGE_LOG.md), [WALKTHROUGH_GUIDE.md](WALKTHROUGH_GUIDE.md), [SECURITY.md](SECURITY.md), and [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md).
