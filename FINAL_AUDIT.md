@@ -2,15 +2,15 @@
 
 ## Result
 
-The core Krikbuzz Live product is locally verified and recruiter-demo ready. It is not represented as hosted production-ready because HTTPS/WSS deployment, live external AI, native push delivery, hosting cost evidence, and the organizer’s undefined G1/G2 rubric remain external blockers.
+The core Krikbuzz Live product is locally verified and publicly reachable, with the final release still carrying explicit organizer blockers. It is not represented as 100% compliant because genuine continuous AI, one-second hosted 50-client fan-out, production push, cold offline navigation, and production two-instance evidence remain incomplete.
 
 ## Evidence
 
-- 100 tests passed in the final combined local run.
+- 93 regression tests and 7 infrastructure tests passed after the final focused optimizations.
 - Coverage: 88.89% lines, 78.73% branches, 83.82% functions in the final API/infrastructure run.
-- Browser: Chromium executed all 9 scenarios; 7 passed. Two offline-reload assertions remain blocked by Playwright network emulation not serving the cached shell.
+- Browser: installed Chrome executed 9 top-level scenarios; 7 passed. The two cold offline navigation assertions remain blocked by Chromium/Playwright offline emulation bypassing the service-worker navigation fetch.
 - Infrastructure: PostgreSQL/Redis two-instance, rollback, lease expiry, outage recovery, and restart hydration passed.
-- Load: 50/50 connections, 5,000 deliveries, zero missing/duplicate/out-of-order events, p50 5ms, p95 8ms, p99 9ms, max 24ms, 4.116s total, 1,215 client-ball deliveries/second, 149,307,392-byte maximum RSS for the harness process.
+- Load: local 50/100-client runs remain single-digit milliseconds with zero ordering defects. Historical successful public runs delivered all tested events with zero ordering defects but exceeded one second. The latest post-fix public 50-client attempt failed at client 0028 handshake; partial p50 was 1,364ms and p95 2,953ms.
 - Dependency audit: zero reported vulnerabilities.
 
 ## Important fixes closed
@@ -19,12 +19,12 @@ Legal-ball batter statistics, wicket batter identity, strike rotation for extras
 
 ## Remaining blockers
 
-1. Deploy behind TLS with managed PostgreSQL/Redis and verify the public URL.
-2. Provide an authorized Groq/OpenRouter key for live provider and cost/quota evidence.
-3. Verify real VAPID delivery in a supported browser; the current environment denied permission.
-4. Obtain the official G1/G2 definitions and confirm five-day/history/date-window rules.
-5. Publish the final commit to the authorized GitHub repository and manually complete the competition form.
+1. Obtain sustainable provider capacity or organizer-sponsored inference for genuine per-delivery AI commentary, moderation and summaries.
+2. Verify real VAPID delivery after configuring the existing Render secrets; current public `/api/push/config` is `configured:false`.
+3. Verify cold offline navigation in a supported real browser/device; Playwright’s emulation still fails the top-level navigation assertion.
+4. Obtain production two-instance evidence and confirm the official G1/G2/date-window rules.
+5. The public one-second/50-client acceptance remains unmet on Render free-tier infrastructure despite two safe optimizations; a stronger hosting tier or geographically colocated database would be required, subject to approval.
 
 ## Deployment evaluation
 
-The best compatible free-tier path is Render Free for the Node API/WebSocket service, Neon Free for PostgreSQL, and Upstash Redis Free for Redis. Render supports WebSockets but sleeps after 15 minutes without inbound HTTP/WebSocket traffic; Neon Free scales to zero and has bounded compute/storage/egress; Upstash Free is bounded to 250 MB, 10 GB bandwidth, and 500K commands/month. These limits are suitable for a demo, not an always-on production promise. No provider account was authorized in this workspace, so no live URL or deployed push evidence is claimed.
+The deployed path is Render Free for the Node API/WebSocket service, Neon Free for PostgreSQL, and Upstash Redis Free for Redis. The public URL and health endpoint are live, but free-tier sleeping, database round trips, and hosting-region behavior prevent an SLA or one-second fan-out guarantee. No future availability through January 31, 2027 is guaranteed.
