@@ -21,8 +21,8 @@ Current local evidence includes 93 regression tests, 7 infrastructure tests, bui
 | B2 Offline PWA shell, cursor recovery, stale state | `manifest.webmanifest`, `sw.js`, `main.jsx` | Reconnect and cached-state logic pass; offline reload assertion is blocked by Playwright network emulation | IMPLEMENTED BUT UNVERIFIED | Verify with a real browser/device under hosted HTTPS |
 | B3 Voice Ask with editable transcript and fallback | `main.jsx`, browser suite | Browser speech-recognition stub and editable transcript assertion | VERIFIED locally (stubbed) | Manual supported-browser microphone permission test |
 | G1/G2 official bonus definitions | Not defined in either supplied directive | Text audit found only the phrase “G1–G2”; no names or acceptance criteria | BLOCKED | Obtain the organizer rubric; do not relabel M3/M6 as official bonuses |
-| Public HTTPS/WSS deployment and five-day history | Render + Neon + Upstash | Public `/api/health`, `/api/matches`, `/api/ai/status`, `/api/push/config`, commentary, summaries, chat and leaderboard endpoints responded; public 50-client acceptance remains failed | PARTIALLY VERIFIED | Complete hosted auth/prediction/push tests and obtain retention evidence |
-| Public GitHub repository | GitHub publication pending | Authentication works; destination repository did not yet exist at audit start | IMPLEMENTED LOCALLY / PENDING PUBLICATION | Create authorized public repo, push final branch, verify remote hash |
+| Public HTTPS/WSS deployment and five-day history | Render + Neon + Upstash | Public `/api/health`, `/api/matches`, `/api/ai/status`, `/api/push/config`, commentary, summaries, chat and leaderboard endpoints responded; public 50-client acceptance remains failed | PARTIALLY VERIFIED | Complete hosted push test and obtain retention evidence |
+| Public GitHub repository | GitHub | Public repository is available and latest release is pushed | VERIFIED | None |
 | Secret scan and dependency hygiene | `.gitignore`, `.env.example`, `SECURITY.md` | Manual tracked-file/history scan; `npm audit` reported zero vulnerabilities | VERIFIED locally | Re-run scanner in CI/hosted repository |
 
 ## Bonus and deployment boundary
@@ -31,11 +31,11 @@ The implementation is locally competition-ready for the core product and infrast
 
 ## Final execution evidence
 
-- GitHub Actions run `50989947736`: passed for commit `be440b0`.
+- GitHub Actions run `50993777843`: passed for commit `2af044a`.
 - Regression: 93/93 passed.
 - Infrastructure: 7/7 passed.
 - Build, lint and dependency audit: passed; audit reported 0 high-severity vulnerabilities.
 - Public health and service-worker fix: HTTP 200; deployed `/sw.js` contains the cache-first navigation implementation.
-- Public 50-client rerun: failed at client 0028 handshake timeout; partial p50 1,364ms, p95 2,953ms, 154 missing events due to abort. No claim of M3 one-second compliance is made.
+- Public 50-client rerun: failed at client 0002 handshake timeout; 34 observations had p50 2,768ms, p95 5,018ms, and 16 handshakes timed out. No claim of M3 one-second compliance is made.
 - AI: `/api/ai/status` reports configured OpenRouter, model `openrouter/free`, sanitized status HTTP 429/cooldown; commentary and summaries remain `generated:false`.
-- Push: `/api/push/config` reports `configured:false`.
+- Push: `/api/push/config` reports `configured:true`; native delivery remains unverified.

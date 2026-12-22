@@ -21,7 +21,7 @@
 | M7 Product quality | PARTIALLY VERIFIED | Using installed Chrome, 7 browser scenarios passed, including responsive widths, keyboard flow, auth, prediction, chat, voice transcript, Ask and reconnect. The two cold offline navigation assertions remain blocked by Chromium/Playwright offline emulation. |
 | G1 Redis scale-out | VERIFIED LOCALLY ONLY | Redis pub/sub and coordination passed infrastructure tests; the public load run verified one deployed service, not two production instances. |
 | G2 Three innings highlights | VERIFIED LIVE | Live summaries contain exactly three factual highlights per completed innings. They are currently `generated:false` match facts because the provider quota is exhausted. |
-| Bonus: push notifications | BLOCKED | VAPID generation and local browser subscription path exist, but production `/api/push/config` reports `configured:false`; no Render dashboard session was available to configure secrets. |
+| Bonus: push notifications | PARTIALLY VERIFIED | VAPID secrets are configured in Render and public `/api/push/config` reports `configured:true`; genuine native permission, subscription persistence and background delivery still require a supported browser/device. |
 | Bonus: offline PWA | PARTIALLY IMPLEMENTED | The service worker now serves the cached shell first and refreshes it in the background. Cache inspection and direct offline fetch work, but the genuine Playwright cold top-level navigation still fails because the browser emulation bypasses the service-worker fetch path. |
 | Bonus: voice Ask | VERIFIED LOCALLY ONLY | SpeechRecognition input, permission/error handling, grounded text fallback and unsupported-browser messaging are implemented. Browser regression verifies the speech transcript path using a controlled recognition stub, not a physical microphone. |
 
@@ -38,7 +38,7 @@
 - Public reconnect replay: first event 1442, reconnect replay `[1443,1444,1445]`, ordered and gap-recovered.
 - Public AI status: configured OpenRouter adapter, current sanitized status `provider_cooldown`, HTTP 429.
 - Public summaries: exactly three factual highlights per stored completed innings; current summaries are fallback facts, not AI-selected output.
-- Latest public 50-client attempt after redeployment: harness failed when client 0028 did not open within 5 seconds; partial observations had p50 1,364ms, p95 2,953ms, zero duplicates/out-of-order frames among observed frames, and 154 missing events caused by the aborted run. This does not satisfy the one-second/50-client acceptance criteria.
+- Latest public 50-client attempt after redeployment: harness failed when client 0002 did not open within 5 seconds; 34 delivery observations had p50 2,768ms, p95 5,018ms, zero duplicates/out-of-order frames among observed frames, and 16 handshakes timed out. This does not satisfy the one-second/50-client acceptance criteria.
 
 ## AI usage and cost
 
@@ -62,7 +62,7 @@ The existing OpenRouter key recorded API activity and consumed free tokens at $0
 
 **Feature status:** Core live scoring, authentication, predictions, leaderboard, chat, grounded Ask, WebSocket replay and responsive UI are working. AI commentary/moderation, production push, one-second public fan-out, offline cold reload and two-instance production verification have disclosed limitations below.
 
-**Known limitations:** OpenRouter free quota currently returns HTTP 429; public 50-client acceptance remains unmet after the focused polling and Redis fan-out optimizations; production push is not configured; offline cold reload is partial in Chrome Playwright; two-instance production scale was not verified in production; Render free-tier uptime through January 31 cannot be guaranteed.
+**Known limitations:** OpenRouter free quota currently returns HTTP 429; public 50-client acceptance remains unmet after the focused polling, Redis fan-out and handshake optimizations; native push delivery is not yet captured in a supported browser; offline cold reload is partial in Chrome Playwright; two-instance production scale was not verified in production; Render free-tier uptime through January 31 cannot be guaranteed.
 
 **Repository timing:** GitHub reports repository creation at `2026-12-21T20:38:16Z`, which is `2026-12-22 02:08:16 IST`, after the organizer’s `December 21, 12:00 AM IST` cutoff. Commit history spans the build period shown in the repository.
 

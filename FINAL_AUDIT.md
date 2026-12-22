@@ -10,7 +10,7 @@ The core Krikbuzz Live product is locally verified and publicly reachable, with 
 - Coverage: 88.89% lines, 78.73% branches, 83.82% functions in the final API/infrastructure run.
 - Browser: installed Chrome executed 9 top-level scenarios; 7 passed. The two cold offline navigation assertions remain blocked by Chromium/Playwright offline emulation bypassing the service-worker navigation fetch.
 - Infrastructure: PostgreSQL/Redis two-instance, rollback, lease expiry, outage recovery, and restart hydration passed.
-- Load: local 50/100-client runs remain single-digit milliseconds with zero ordering defects. Historical successful public runs delivered all tested events with zero ordering defects but exceeded one second. The latest post-fix public 50-client attempt failed at client 0028 handshake; partial p50 was 1,364ms and p95 2,953ms.
+- Load: local 50/100-client runs remain single-digit milliseconds with zero ordering defects. Historical successful public runs delivered all tested events with zero ordering defects but exceeded one second. The latest post-fix public 50-client attempt failed at client 0002 handshake; 34 delivery observations had p50 2,768ms and p95 5,018ms, with 16 handshakes timing out.
 - Dependency audit: zero reported vulnerabilities.
 
 ## Important fixes closed
@@ -20,7 +20,7 @@ Legal-ball batter statistics, wicket batter identity, strike rotation for extras
 ## Remaining blockers
 
 1. Obtain sustainable provider capacity or organizer-sponsored inference for genuine per-delivery AI commentary, moderation and summaries.
-2. Verify real VAPID delivery after configuring the existing Render secrets; current public `/api/push/config` is `configured:false`.
+2. Verify real VAPID delivery after configuring the existing Render secrets; current public `/api/push/config` is `configured:true`, but a supported native browser subscription and background delivery have not been captured.
 3. Verify cold offline navigation in a supported real browser/device; Playwright’s emulation still fails the top-level navigation assertion.
 4. Obtain production two-instance evidence and confirm the official G1/G2/date-window rules.
 5. The public one-second/50-client acceptance remains unmet on Render free-tier infrastructure despite two safe optimizations; a stronger hosting tier or geographically colocated database would be required, subject to approval.
