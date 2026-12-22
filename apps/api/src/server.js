@@ -133,6 +133,10 @@ function syncMatch() {
     const match = state.matches.demo;
     const cursor = match.balls.at(-1)?.seq || 0;
     const events = await db.readBalls(match.id, cursor);
+    // Avoid a second PostgreSQL round trip during the normal no-op poll. Redis
+    // delivers cross-instance notifications immediately; this poll is only a
+    // recovery path for missed notifications or a subscriber reconnect.
+    if (!events.length) return;
     const latest = await db.readMatchState(match.id);
     if (latest && latest.seq > match.seq) Object.assign(match, latest);
     for (const event of events) {
@@ -555,6 +559,7 @@ await redis.init((message) => {
   broadcast(message.matchId, message);
 });
 await drainOutbox();
+const syncInterval = Number(process.env.SYNC_INTERVAL_MS ?? 1500);
 const syncTimer = setInterval(() => {
   void drainOutbox();
   if (db.enabled && clients.size) void syncMatch().catch(reportBackgroundError);

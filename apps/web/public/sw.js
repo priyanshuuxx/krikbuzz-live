@@ -23,13 +23,16 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (event.request.mode === 'navigate') {
-      try {
-        const response = await fetch(event.request);
+      const cached = await cache.match(SHELL_URL);
+      const refresh = fetch(event.request).then(async (response) => {
         if (response.ok) await cache.put(SHELL_URL, response.clone());
         return response;
-      } catch {
-        return await cache.match(SHELL_URL) || Response.error();
+      });
+      if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cached;
       }
+      try { return await refresh; } catch { return Response.error(); }
     }
     if (url.pathname.startsWith('/assets/')) {
       const cached = await cache.match(event.request);
