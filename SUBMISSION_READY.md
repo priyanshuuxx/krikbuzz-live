@@ -4,8 +4,8 @@
 
 - GitHub: https://github.com/priyanshuuxx/krikbuzz-live
 - Live application: https://krikbuzz-live-p3kg.onrender.com
-- Final source commit before this evidence update: `d4faec0008f43e7c33bcf3d5949dd8fb9354fe4b`
-- This evidence update is pending its final CI commit.
+- Final commit: `d8be1aa0f24614ba80654348e0ec8a89463505c2`
+- Latest CI: passed, run `50986360337`.
 - Walkthrough: [WALKTHROUGH_GUIDE.md](WALKTHROUGH_GUIDE.md)
 
 ## Requirement matrix
@@ -41,6 +41,30 @@
 ## AI usage and cost
 
 The existing OpenRouter key recorded API activity and consumed free tokens at $0 cost. Subsequent requests returned HTTP 429. No new provider, billing method, account, credential or paid resource was added. Fallback commentary is never represented as AI-generated.
+
+## Copy-paste submission answers
+
+**Project name:** Krikbuzz Live
+
+**GitHub repository:** https://github.com/priyanshuuxx/krikbuzz-live
+
+**Live link:** https://krikbuzz-live-p3kg.onrender.com
+
+**Three-line description:** Krikbuzz Live is a mobile-first realtime cricket centre with live scoring, ordered WebSocket replay, predictions, leaderboard, moderated chat and grounded Ask the Match. It uses a deterministic Node scoring engine, PostgreSQL, Redis and a React PWA with asynchronous validated AI features. The next improvement is sponsored AI capacity for guaranteed continuous commentary.
+
+**Technology stack:** React, Vite, Node.js, Express, native WebSockets (`ws`), PostgreSQL, Redis, Render, Neon, Upstash, JWT, bcrypt and Web Push.
+
+**AI tools used:** AI-assisted development was used during implementation and review. The application has an OpenRouter-compatible runtime adapter for commentary, moderation and summaries; Ask the Match currently uses deterministic grounded rendering. Provider output is validated and fallback is labeled honestly.
+
+**Test credentials:** No reusable admin credentials are published. Judges can create a fan account through public signup. Deployment admin credentials and API secrets remain private environment variables.
+
+**Feature status:** Core live scoring, authentication, predictions, leaderboard, chat, grounded Ask, WebSocket replay and responsive UI are working. AI commentary/moderation, production push, one-second public fan-out, offline cold reload and two-instance production verification have disclosed limitations below.
+
+**Known limitations:** OpenRouter free quota currently returns HTTP 429; public latency measured p50 1,360ms and p95 4,873ms; production push is not configured; offline cold reload is partial in Chrome Playwright; two-instance production scale was not verified; Render free-tier uptime through January 31 cannot be guaranteed.
+
+**Repository timing:** GitHub reports repository creation at `2026-12-21T20:38:16Z`, which is `2026-12-22 02:08:16 IST`, after the organizer’s `December 21, 12:00 AM IST` cutoff. Commit history spans the build period shown in the repository.
+
+**Hosting availability:** The live URL is currently publicly reachable and `/api/health` returns 200. Future uptime through January 31 is not guaranteed because the free Render service may sleep or restart.
 
 ## Final three-line description
 

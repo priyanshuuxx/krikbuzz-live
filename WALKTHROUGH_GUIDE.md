@@ -1,5 +1,43 @@
 # Krikbuzz Live walkthrough guide
 
+## 60-second introduction
+
+“Krikbuzz Live is a mobile-first realtime cricket match centre. The server owns the scoring engine, persists every authoritative ball in PostgreSQL, and broadcasts ordered events over WebSockets. Redis provides cross-instance pub/sub, simulator leasing and distributed rate limiting. Fans can predict the next over, chat safely, ask grounded match questions and reconnect from their last sequence. AI commentary is asynchronous and validated, with an explicitly labeled deterministic fallback when the existing OpenRouter free quota is exhausted. The strongest remaining limitations are free-tier latency, AI quota, production push configuration and offline cold reload.”
+
+## Problem and solution
+
+The problem is not just displaying a score: every connected fan must see the same authoritative delivery, a reconnecting fan must recover the missing sequence, and user-facing AI must not invent match facts. Krikbuzz solves this with a pure scoring engine, transactional persistence, sequence-based replay, Redis coordination, a controlled Ask registry, and asynchronous AI work that never blocks the scoreboard.
+
+## System architecture
+
+The browser is a React PWA. It calls the Express API for snapshots and mutations, then opens `/ws?matchId=demo&since=<last-sequence>`. `server.js` orchestrates routes, auth, the simulator and WebSocket lifecycle. `engine.js` calculates cricket state. `db.js` owns PostgreSQL transactions, replay queries and the outbox. `redis.js` owns pub/sub, the simulator lease and distributed limits. `realtime.js` provides the ordered replay/live buffer used by tests and the browser model. Render hosts the Node application; Neon is PostgreSQL; Upstash is Redis.
+
+## Folder structure
+
+```text
+apps/api/src/engine.js       pure scoring and prediction rules
+apps/api/src/server.js       Express routes, simulator and WebSocket hub
+apps/api/src/db.js           PostgreSQL schema, transactions and outbox
+apps/api/src/redis.js        Redis pub/sub, lease and rate limits
+apps/api/src/realtime.js     ordered replay/live feed behavior
+apps/api/src/ai.js           provider adapter, validation and fallback
+apps/web/src/main.jsx        React state, UI actions and socket client
+apps/web/public/sw.js        PWA shell, asset and push handling
+tests/                       contract, behavior, engine, provider and browser tests
+```
+
+## Database relationships
+
+`matches` stores the current aggregate and sequence. `ball_events` stores the immutable replay history and references a match. `predictions` references a match and user and has a uniqueness constraint over match/user/cycle/innings/over. `chat_messages` references a match and user. `commentary` is keyed by match and sequence. `innings_summaries` is unique per match/cycle/innings. `push_subscriptions` references users and deduplicates endpoint values. `outbox_events` stores publication work for committed balls.
+
+## End-to-end delivery flow
+
+The simulator acquires the Redis lease, reads the current match state, calls `nextOutcome` and `scoreDelivery`, creates a delivery with the next sequence, and calls `db.saveBall`. PostgreSQL locks the match row, verifies the previous sequence, inserts the ball, updates the aggregate, inserts the outbox record, saves fallback commentary and commits. Only after that commit does the server broadcast locally and publish through Redis. Commentary and innings-summary generation then run asynchronously.
+
+## Failure recovery and scaling
+
+If Redis is unavailable, PostgreSQL remains the source of truth and the outbox retries publication. If a client is slow, the ordered feed closes it rather than allowing unbounded memory. At 100,000 fans, the next scaling steps would be multiple Node instances, Redis fan-out, connection-aware load balancing, backpressure, metrics and capacity testing. The current free deployment is not evidence of 100,000-fan capacity.
+
 ## Two-hour learning roadmap
 
 ### 0–15 minutes: product and contract
@@ -48,7 +86,9 @@ Run `npm test`, `npm run check`, and `npm run lint`. Review `FINAL_AUDIT.md`, `R
 
 The authoritative ball is calculated and persisted before publication. WebSocket clients receive ordered sequence numbers and reconnect with `since` to replay missed balls. PostgreSQL is the durable source of truth; Redis is transport and coordination, not event storage. Ask the Match uses a closed registry of deterministic facts. AI commentary is asynchronous and strictly labeled: provider-generated output has `generated: true`; unavailable or invalid provider output becomes `generated: false` with `provider: deterministic-fallback`. The current free OpenRouter quota has produced HTTP 429 responses, so continuous AI coverage is not claimed.
 
-## 50 likely interview questions and answers
+## Interview practice
+
+The complete 75-question set is in [INTERVIEW_QUESTIONS.md](INTERVIEW_QUESTIONS.md). The original 50 concise questions remain below as a quick revision list.
 
 1. **What is the core product?** A mobile-first live cricket match centre with an authoritative score, ordered realtime feed, predictions, chat, grounded questions, and optional AI commentary.
 2. **What is authoritative in the system?** The persisted ball event and scoring engine state, never the browser or an LLM response.

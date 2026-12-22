@@ -41,6 +41,8 @@ The final API/infrastructure run passed 100 tests: API line coverage 88.89%, bra
 
 The final 50-client/100-ball load run opened 50/50 connections and observed 5,000 client-ball deliveries with zero missing, duplicate, or out-of-order events: p50 5ms, p95 8ms, p99 9ms, max 24ms, completed in 4.116s. Derived throughput was 1,215 client-ball deliveries/second; `/usr/bin/time -l` reported 149,307,392 bytes maximum resident set size for the harness process. These are local synthetic measurements, not hosted capacity results. Raw results are under `tests/load/results/`.
 
+The latest public 50-client run received 250/250 events with zero missing, duplicate, or out-of-order events. Public delivery-to-client latency was p50 1,360ms, p95 4,873ms, p99 5,054ms and maximum 5,069ms, with 0% within one second. The first post-baseline delivery showed free-tier wake-up/persistence delay; this is the relevant hosted evidence and does not claim the organizer’s one-second target passed.
+
 Useful commands:
 
 ```bash
