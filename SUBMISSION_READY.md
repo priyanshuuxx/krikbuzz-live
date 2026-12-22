@@ -32,7 +32,8 @@
 - Dependency audit: 0 high-severity vulnerabilities on the previous release baseline.
 - Public health: `{ "status": "ok" }`.
 - Public 50-client WebSocket run: 50/50 complete clients; 250 expected and 250 received ball events; zero missing, duplicate or out-of-order events.
-- Public delivery-to-client latency: p50 1,343ms, p95 1,514ms, p99 1,516ms, maximum 1,516ms, 0% within one second under this run.
+- Latest public 50-client run: 50/50 complete clients; 250 expected and 250 received ball events; zero missing, duplicate or out-of-order events. Run result: `tests/load/results/summary-2026-12-22T06-01-08-291Z.json`.
+- Latest public delivery-to-client latency: p50 1,360ms, p95 4,873ms, p99 5,054ms, maximum 5,069ms, 0% within one second. The first post-baseline delivery measured 4,011–5,069ms across clients; subsequent deliveries were approximately 1.33–1.78s. The event timestamp is set before the Neon transaction, so this includes real persistence/commit and free-tier wake-up latency. Broadcasting earlier would violate persist-before-publish correctness.
 - Public reconnect replay: first event 1442, reconnect replay `[1443,1444,1445]`, ordered and gap-recovered.
 - Public AI status: configured OpenRouter adapter, current sanitized status `provider_cooldown`, HTTP 429.
 - Public summaries: exactly three factual highlights per stored completed innings; current summaries are fallback facts, not AI-selected output.
