@@ -1,5 +1,6 @@
 const CACHE = 'krikbuzz-shell-v2';
-const shellRequest = () => new Request(new URL('/', self.location.origin).href, { cache: 'reload' });
+const SHELL_URL = new URL('/', self.location.origin).href;
+const shellRequest = () => new Request(SHELL_URL, { cache: 'no-store' });
 self.addEventListener('install', (event) => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   const shell = await fetch(shellRequest());
@@ -7,7 +8,7 @@ self.addEventListener('install', (event) => event.waitUntil((async () => {
   const html = await shell.clone().text();
   const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]);
   await cache.addAll([...new Set([...assets, '/manifest.webmanifest', '/icon.svg'])]);
-  await cache.put('/', shell);
+  await cache.put(SHELL_URL, shell);
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
@@ -21,14 +22,24 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    if (event.request.mode === 'navigate') {
+      try {
+        const response = await fetch(event.request);
+        if (response.ok) await cache.put(SHELL_URL, response.clone());
+        return response;
+      } catch {
+        return await cache.match(SHELL_URL) || Response.error();
+      }
+    }
+    if (url.pathname.startsWith('/assets/')) {
+      const cached = await cache.match(event.request);
+      if (cached) return cached;
+    }
     try {
       const response = await fetch(event.request);
       if (response.ok && url.pathname.startsWith('/assets/')) await cache.put(event.request, response.clone());
       return response;
     } catch {
-      if (event.request.mode === 'navigate') {
-        return await cache.match(shellRequest()) || await cache.match('/') || Response.error();
-      }
       return await cache.match(event.request) || Response.error();
     }
   })());

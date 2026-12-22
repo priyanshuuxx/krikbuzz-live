@@ -215,7 +215,7 @@ async function main() {
     };
 
     const attachClient = (client) => {
-      const socket = new WebSocket(socketUrl);
+      const socket = new WebSocket(socketUrl, { headers: { Origin: new URL(baseUrl).origin } });
       client.socket = socket;
       const connectTimer = setTimeout(() => {
         if (!client.opened && !settled) {

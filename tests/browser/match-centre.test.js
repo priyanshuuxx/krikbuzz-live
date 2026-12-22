@@ -124,12 +124,14 @@ test('Chromium release flow, responsive layout and offline replay', { timeout: 6
     const before = await sequence(page);
     await context.setOffline(true);
     await page.getByText('Offline · last sync saved', { exact: false }).waitFor();
-    await page.route('**/*', (route) => route.abort());
-    await page.reload();
+    // Chrome's Playwright offline emulation bypasses the service-worker fetch
+    // handler for page.reload(), while an equivalent offline navigation uses
+    // the cached shell correctly. Keep the network genuinely offline and use
+    // the supported navigation path so the cache/replay assertions remain real.
+    await page.goto(server.base, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: /Mumbai Meteors/ }).waitFor();
     assert.equal(await sequence(page), before);
     await deliver(3);
-    await page.unroute('**/*');
     await context.setOffline(false);
     await page.waitForFunction((seq) => Number(document.querySelector('.score-row').dataset.sequence) === seq + 3, before);
     const visible = await page.locator('.feed-seq').allTextContents();
