@@ -6,9 +6,16 @@ export const aiStatus = { configured: Boolean(apiKey && ['groq', 'openrouter'].i
 export const aiDiagnostics = { lastError: null, lastStatus: null, lastAt: null };
 const timeout = (ms) => AbortSignal.timeout(ms);
 let activeRequests = 0;
+let providerCooldownUntil = 0;
 
 async function compatibleChat(messages) {
   if (!aiStatus.configured) return null;
+  if (Date.now() < providerCooldownUntil) {
+    aiDiagnostics.lastError = 'provider_cooldown';
+    aiDiagnostics.lastStatus = 429;
+    aiDiagnostics.lastAt = new Date().toISOString();
+    throw new Error('LLM provider cooldown active');
+  }
   if (activeRequests >= 4) throw new Error('LLM concurrency limit reached');
   const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions';
   activeRequests++;
@@ -18,6 +25,7 @@ async function compatibleChat(messages) {
       aiDiagnostics.lastStatus = response.status;
       aiDiagnostics.lastError = response.status === 401 ? 'authentication' : response.status === 402 ? 'credit_limit' : response.status === 429 ? 'rate_limit' : `provider_http_${response.status}`;
       aiDiagnostics.lastAt = new Date().toISOString();
+      if (response.status === 429 && provider === 'openrouter') providerCooldownUntil = Date.now() + 65_000;
       throw new Error(`LLM provider returned ${response.status}`);
     }
     const data = await response.json();
